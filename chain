@@ -1,0 +1,941 @@
+local repo = "https://raw.githubusercontent.com/Springtrappy/Obsidian-Modded/refs/heads/main/"
+local Lib = loadstring(game:HttpGet(repo .. "Library.lua"))()
+local SaveMgr = loadstring(game:HttpGet(repo .. "addons/SaveManager.lua"))()
+local ThemeMgr = loadstring(game:HttpGet(repo .. "addons/ThemeManager.lua"))()
+
+local function disAdonis()
+    loadstring(game:HttpGet("https://raw.githubusercontent.com/Steve-Bloks/adonis/refs/heads/main/adonisdisabler.lua", true))()
+end
+
+ThemeMgr:SetLibrary(Lib)
+
+ThemeMgr:SetDefaultTheme({
+    FontFace = "Code",
+    FontColor = "ffffff",
+    MainColor = "141414",
+    AccentColor = "3a3a3a",
+    BackgroundColor = "0a0a0a",
+    OutlineColor = "222222"
+})
+
+local Loading = Lib:CreateLoading({
+    Title = "mspaint",
+    Icon = 95816097006870,
+    TotalSteps = 4
+})
+
+Loading:SetMessage("Initializing...")
+Loading:SetDescription("Waiting for game to load...")
+
+if not game:IsLoaded() then
+    game.Loaded:Wait()
+end
+
+Loading:SetCurrentStep(1)
+Loading:SetDescription("Loading configuration...")
+task.wait(0.5)
+
+Loading:SetCurrentStep(2)
+Loading:ShowSidebarPage(true)
+Loading.Sidebar:AddLabel("User: " .. game.Players.LocalPlayer.Name)
+Loading.Sidebar:AddLabel("Version: v1.0.0")
+task.wait(0.5)
+
+Loading:SetCurrentStep(3)
+Loading:SetDescription("Ready to start!")
+task.wait(0.5)
+
+Loading:SetCurrentStep(4)
+Loading:Continue()
+
+local Win = Lib:CreateWindow({
+    Title = "mspaint",
+    Footer = "version: example",
+    Icon = 95816097006870,
+    NotifySide = "Right",
+})
+
+local MainTab = Win:AddTab("Main", "user")
+local VisualsTab = Win:AddTab("Visuals", "eye")
+local SettingsTab = Win:AddTab("UI Settings", "settings")
+
+SaveMgr:SetLibrary(Lib)
+
+SaveMgr:IgnoreThemeSettings()
+SaveMgr:SetIgnoreIndexes({ "MenuKeybind" })
+
+SaveMgr:SetFolder("angrel.lol/best-chain-script")
+SaveMgr:SetSubFolder("Main")
+ThemeMgr:SetFolder("angrel.lol")
+
+SaveMgr:BuildConfigSection(SettingsTab)
+ThemeMgr:ApplyToTab(SettingsTab)
+
+local LeftBox = MainTab:AddLeftGroupbox("Main Settings")
+local RightBox = MainTab:AddRightGroupbox("Combat & Exploit")
+local RiskBox = MainTab:AddRightGroupbox("Risk Detection")
+local ChainEspBox = VisualsTab:AddLeftGroupbox("Chain ESP")
+local ScrapEspBox = VisualsTab:AddRightGroupbox("Scrap ESP")
+local PlayerEspBox = VisualsTab:AddLeftGroupbox("Player ESP")
+
+local rolestowatch = {
+    "Testing Management",
+    "Server Moderator",
+    "Game Moderator",
+    "Administrator",
+    "Developer+",
+    "Manager",
+    "Owner",
+    "Holder"
+}
+
+LeftBox:AddToggle("infalljustnotammo", {
+    Text = "Infinite all(just not ammo) <font color=\"#ff0000\">[Risky]</font>",
+    Default = false,
+    Callback = function(val)
+        if val then
+            Lib:Notify("Infinite all(just not ammo) enabled.", 3)
+        else
+            Lib:Notify("Infinite all(just not ammo) disabled.", 3)
+        end
+    end
+})
+
+RightBox:AddToggle("GodmodeToggle", {
+    Text = "Godmode <font color=\"#ff0000\">[Risky]</font>",
+    Default = false,
+    Callback = function(val)
+        if val then
+            Lib:Notify("Godmode enabled. Make sure you have a tomahawk in your inventory, equip it once, and hit something or equip it.", 5)
+        else
+            Lib:Notify("Godmode disabled.", 3)
+        end
+    end
+})
+
+RightBox:AddToggle("KillAuraToggle", {
+    Text = "Kill Aura <font color=\"#ff0000\">[Risky]</font>",
+    Default = false,
+    Callback = function(val)
+        if val then
+            Lib:Notify("Kill Aura enabled.", 3)
+        else
+            Lib:Notify("Kill Aura disabled.", 3)
+        end
+    end
+})
+
+RightBox:AddSlider("KillAuraInterval", {
+    Text = "Kill Aura Interval",
+    Default = 0.35,
+    Min = 0.2,
+    Max = 1.0,
+    Rounding = 2,
+})
+
+RightBox:AddSlider("KillAuraRange", {
+    Text = "Kill Aura Range",
+    Default = 25,
+    Min = 10,
+    Max = 100,
+    Rounding = 0,
+})
+
+RiskBox:AddToggle("StaffWatch", {
+    Text = "Staff Watch",
+    Default = false,
+    Callback = function(val)
+        if val then
+            Lib:Notify("Staff Watch enabled.", 3)
+        else
+            Lib:Notify("Staff Watch disabled.", 3)
+        end
+    end
+})
+
+RiskBox:AddDropdown("StaffActionDropdown", {
+    Text = "Staff Action",
+    Values = { "Notify", "Kick" },
+    Default = 1,
+    Multi = false,
+})
+
+RiskBox:AddDropdown("RolesToDetectDropdown", {
+    Text = "Roles to detect",
+    Values = rolestowatch,
+    Default = 1,
+    Multi = true,
+})
+
+RiskBox:AddButton({
+    Text = "Test Staff Watch",
+    Func = function()
+        local foundRealStaff = false
+        local selectedRoles = {}
+        local rolesDropdown = Lib.Options and Lib.Options.RolesToDetectDropdown
+        
+        if rolesDropdown and rolesDropdown.Value then
+            if type(rolesDropdown.Value) == "table" then
+                for roleName, isSelected in pairs(rolesDropdown.Value) do
+                    if isSelected then
+                        table.insert(selectedRoles, roleName)
+                    end
+                end
+            elseif type(rolesDropdown.Value) == "string" then
+                table.insert(selectedRoles, rolesDropdown.Value)
+            end
+        end
+        
+        if #selectedRoles == 0 then
+            selectedRoles = rolestowatch
+        end
+
+        for _, p in ipairs(game:GetService("Players"):GetPlayers()) do
+            if p ~= game:GetService("Players").LocalPlayer then
+                local success, role = pcall(function()
+                    return p:GetRoleInGroup(15440770)
+                end)
+                if success and role then
+                    for _, targetRole in ipairs(selectedRoles) do
+                        if role == targetRole then
+                            foundRealStaff = true
+                            local actionDrop = Lib.Options and Lib.Options.StaffActionDropdown
+                            local actionVal = actionDrop and actionDrop.Value or "Notify"
+                            local msg = p.Name .. " of " .. role .. " has joined the game we kicked you to prevent bans."
+                            
+                            if actionVal == "Kick" then
+                                Lib:Notify("[Test] Action set to Kick. Message: " .. msg, 5)
+                            else
+                                Lib:Notify("[Test Notify] " .. msg, 5)
+                            end
+                            break
+                        end
+                    end
+                end
+                if foundRealStaff then break end
+            end
+        end
+        if not foundRealStaff then
+            Lib:Notify("[Test] No staff members with the selected roles are currently in your server.", 5)
+        end
+    end
+})
+
+local ChainEspToggle = ChainEspBox:AddToggle("ChainEspEnabled", {
+    Text = "Enable Chain ESP",
+    Default = false,
+    Callback = function(val)
+        if val then
+            Lib:Notify("Chain ESP enabled.", 3)
+        else
+            Lib:Notify("Chain ESP disabled.", 3)
+        end
+    end
+})
+
+local ChainBoxToggle = ChainEspBox:AddToggle("ChainBox", { Text = "Box", Default = true })
+ChainBoxToggle:AddColorPicker("ChainBoxColor", { Default = Color3.fromRGB(255, 0, 0), Title = "Box Color" })
+
+local ChainTracerToggle = ChainEspBox:AddToggle("ChainTracer", { Text = "Tracer", Default = true })
+ChainTracerToggle:AddColorPicker("ChainTracerColor", { Default = Color3.fromRGB(255, 0, 0), Title = "Tracer Color" })
+
+local ChainNameToggle = ChainEspBox:AddToggle("ChainName", { Text = "Name", Default = true })
+ChainNameToggle:AddColorPicker("ChainNameColor", { Default = Color3.fromRGB(255, 255, 255), Title = "Name Color" })
+
+local ChainDistanceToggle = ChainEspBox:AddToggle("ChainDistance", { Text = "Distance", Default = true })
+ChainDistanceToggle:AddColorPicker("ChainDistanceColor", { Default = Color3.fromRGB(255, 255, 255), Title = "Distance Color" })
+
+local ChainHealthToggle = ChainEspBox:AddToggle("ChainHealth", { Text = "Health / Attributes", Default = true })
+ChainHealthToggle:AddColorPicker("ChainHealthColor", { Default = Color3.fromRGB(255, 255, 255), Title = "Health Color" })
+
+local ScrapEspToggle = ScrapEspBox:AddToggle("ScrapEspEnabled", {
+    Text = "Enable Scrap ESP",
+    Default = false,
+    Callback = function(val)
+        if val then
+            Lib:Notify("Scrap ESP enabled.", 3)
+        else
+            Lib:Notify("Scrap ESP disabled.", 3)
+        end
+    end
+})
+
+local ScrapBoxToggle = ScrapEspBox:AddToggle("ScrapBox", { Text = "Box", Default = true })
+ScrapBoxToggle:AddColorPicker("ScrapBoxColor", { Default = Color3.fromRGB(0, 255, 0), Title = "Box Color" })
+
+local ScrapTracerToggle = ScrapEspBox:AddToggle("ScrapTracer", { Text = "Tracer", Default = true })
+ScrapTracerToggle:AddColorPicker("ScrapTracerColor", { Default = Color3.fromRGB(0, 255, 0), Title = "Tracer Color" })
+
+local ScrapTextToggle = ScrapEspBox:AddToggle("ScrapText", { Text = "Name / Distance", Default = true })
+ScrapTextToggle:AddColorPicker("ScrapTextColor", { Default = Color3.fromRGB(255, 255, 255), Title = "Text Color" })
+
+local PlayerEspToggle = PlayerEspBox:AddToggle("PlayerEspEnabled", {
+    Text = "Enable Player ESP",
+    Default = false,
+    Callback = function(val)
+        if val then
+            Lib:Notify("Player ESP enabled.", 3)
+        else
+            Lib:Notify("Player ESP disabled.", 3)
+        end
+    end
+})
+
+local PlayerBoxToggle = PlayerEspBox:AddToggle("PlayerBox", { Text = "Box", Default = true })
+PlayerBoxToggle:AddColorPicker("PlayerBoxColor", { Default = Color3.fromRGB(0, 0, 255), Title = "Box Color" })
+
+local PlayerTracerToggle = PlayerEspBox:AddToggle("PlayerTracer", { Text = "Tracer", Default = true })
+PlayerTracerToggle:AddColorPicker("PlayerTracerColor", { Default = Color3.fromRGB(0, 0, 255), Title = "Tracer Color" })
+
+local PlayerNameToggle = PlayerEspBox:AddToggle("PlayerName", { Text = "Name / Distance", Default = true })
+PlayerNameToggle:AddColorPicker("PlayerNameColor", { Default = Color3.fromRGB(255, 255, 255), Title = "Text Color" })
+
+LeftBox:AddToggle("AutoCollectScrap", {
+    Text = "Auto Collect Scrap",
+    Default = false,
+    Callback = function(val)
+        if val then
+            Lib:Notify("Auto Collect Scrap enabled.", 3)
+        else
+            Lib:Notify("Auto Collect Scrap disabled.", 3)
+        end
+    end
+})
+
+local VisualsFixBox = VisualsTab:AddLeftGroupbox("Visual Fixes")
+local chainDrawings = {}
+local scrapDrawings = {}
+local playerDrawings = {}
+
+local function cleanAllVisuals()
+    for _, obj in pairs(chainDrawings) do
+        if type(obj) == "table" then
+            for _, draw in pairs(obj) do pcall(function() draw:Remove() end) end
+        else
+            pcall(function() obj:Remove() end)
+        end
+    end
+    table.clear(chainDrawings)
+
+    for _, cache in pairs(scrapDrawings) do
+        if cache.Box then pcall(function() cache.Box:Remove() end) end
+        if cache.Tracer then pcall(function() cache.Tracer:Remove() end) end
+        if cache.Text then pcall(function() cache.Text:Remove() end) end
+    end
+    table.clear(scrapDrawings)
+
+    for _, cache in pairs(playerDrawings) do
+        if cache.Box then pcall(function() cache.Box:Remove() end) end
+        if cache.Tracer then pcall(function() cache.Tracer:Remove() end) end
+        if cache.Text then pcall(function() cache.Text:Remove() end) end
+    end
+    table.clear(playerDrawings)
+
+    chainDrawings.Box = Drawing.new("Square")
+    chainDrawings.Box.Visible = false
+    chainDrawings.Box.Filled = false
+    chainDrawings.Box.Thickness = 1.5
+
+    chainDrawings.Tracer = Drawing.new("Line")
+    chainDrawings.Tracer.Visible = false
+    chainDrawings.Tracer.Thickness = 1.5
+
+    chainDrawings.Text = Drawing.new("Text")
+    chainDrawings.Text.Visible = false
+    chainDrawings.Text.Size = 14
+    chainDrawings.Text.Center = true
+    chainDrawings.Text.Outline = true
+end
+
+VisualsFixBox:AddButton({
+    Text = "fix esp",
+    Func = function()
+        cleanAllVisuals()
+        Lib:Notify("Fixing esp (make sure you only clicked this due the issue)", 4)
+    end
+})
+
+cleanAllVisuals()
+
+local SettingsExtraBox = SettingsTab:AddLeftGroupbox("settings extra")
+
+SettingsExtraBox:AddButton("Unload Script", function()
+    Lib:Unload()
+end)
+
+SaveMgr:LoadAutoloadConfig()
+ThemeMgr:LoadDefault()
+
+Lib:Notify("Executing Adonis bypass for chain because the fucking anticheat sucks ass...", 3)
+disAdonis()
+
+local pls = game:GetService("Players")
+local runSvc = game:GetService("RunService")
+local workspaceSvc = game:GetService("Workspace")
+local camera = workspaceSvc.CurrentCamera
+local lp = pls.LocalPlayer
+
+local function getRemote()
+    local char = lp.Character or lp.CharacterAdded:Wait()
+    local contents = char:WaitForChild("CharacterHandler"):WaitForChild("Contents", 9e9)
+    if not contents then return end
+    local remotes = contents:WaitForChild("Remotes", 9e9)
+    if not remotes then return end
+    return remotes:WaitForChild("Interact", 9e9)
+end
+
+local sid = os.clock()
+shared.CurrentInteractLoopId = sid
+
+local sharedToken = nil
+
+local oldNC
+oldNC = hookmetamethod(game, "__namecall", function(self, ...)
+    local method = getnamecallmethod()
+    local args = {...}
+    if method == "FireServer" and self.Name == "Interact" then
+        if type(args[3]) == "string" and #args[3] == 36 then
+            sharedToken = args[3]
+        end
+    end
+    return oldNC(self, ...)
+end)
+
+task.spawn(function()
+    while shared.CurrentInteractLoopId == sid do
+        local gmToggle = Lib.Toggles and Lib.Toggles.GodmodeToggle
+        local gmActive = gmToggle and gmToggle.Value
+        
+        if gmActive and sharedToken then
+            local remote = getRemote()
+            if remote then
+                pcall(function()
+                    remote:FireServer(
+                        "cxmFHfv,lzzv'f#&*2",
+                        nil,
+                        sharedToken
+                    )
+                end)
+            end
+        end
+        task.wait(0.8)
+    end
+end)
+
+coroutine.wrap(function()
+    local lastSwing = ""
+    while shared.CurrentInteractLoopId == sid do
+        local kaToggle = Lib.Toggles and Lib.Toggles.KillAuraToggle
+        local kaActive = kaToggle and kaToggle.Value
+        
+        local intervalOption = Lib.Options and Lib.Options.KillAuraInterval
+        local interval = intervalOption and intervalOption.Value or 0.35
+        
+        local rangeOption = Lib.Options and Lib.Options.KillAuraRange
+        local maxRange = rangeOption and rangeOption.Value or 25
+        
+        local ping = 0.1
+        pcall(function()
+            ping = lp:GetNetworkPing()
+        end)
+        
+        local dynamicInterval = math.max(interval, ping * 2)
+        
+        if kaActive and sharedToken then
+            local aiFolder = workspaceSvc:FindFirstChild("Misc") and workspaceSvc.Misc:FindFirstChild("AI")
+            local chainInstance = aiFolder and aiFolder:FindFirstChild("CHAIN")
+            local primaryPart = chainInstance and (chainInstance:FindFirstChild("HumanoidRootPart") or chainInstance:FindFirstChildWhichIsA("BasePart"))
+            
+            if chainInstance and primaryPart and lp.Character and lp.Character:FindFirstChild("HumanoidRootPart") then
+                local distance = (lp.Character.HumanoidRootPart.Position - primaryPart.Position).Magnitude
+                if distance <= maxRange then
+                    local remote = getRemote()
+                    if remote then
+                        pcall(function()
+                            local chosenSwing = lastSwing == {"Swing2"} and {nil} or {"Swing2"}
+                            lastSwing = chosenSwing
+                            
+                            remote:FireServer(
+                                "TomahawkSwing",
+                                chosenSwing,
+                                sharedToken
+                            )
+                        end)
+                    end
+                end
+            end
+        end
+        task.wait(dynamicInterval)
+    end
+end)()
+
+task.spawn(function()
+    local checkedPlayers = {}
+    while true do
+        local staffToggle = Lib.Toggles and Lib.Toggles.StaffWatch
+        if staffToggle and staffToggle.Value then
+            for _, p in ipairs(pls:GetPlayers()) do
+                if p ~= lp and not checkedPlayers[p.UserId] then
+                    checkedPlayers[p.UserId] = true
+                    task.spawn(function()
+                        local success, role = pcall(function()
+                            return p:GetRoleInGroup(15440770)
+                        end)
+                        if success and role then
+                            local activeRoles = {}
+                            local rolesDropdown = Lib.Options and Lib.Options.RolesToDetectDropdown
+                            
+                            if rolesDropdown and rolesDropdown.Value then
+                                if type(rolesDropdown.Value) == "table" then
+                                    for roleName, isSelected in pairs(rolesDropdown.Value) do
+                                        if isSelected then
+                                            table.insert(activeRoles, roleName)
+                                        end
+                                    end
+                                elseif type(rolesDropdown.Value) == "string" then
+                                    table.insert(activeRoles, rolesDropdown.Value)
+                                end
+                            end
+                            
+                            if #activeRoles == 0 then
+                                activeRoles = rolestowatch
+                            end
+
+                            for _, watchedRole in ipairs(activeRoles) do
+                                if role == watchedRole then
+                                    local kickMsg = p.Name .. " of " .. role .. " has joined the game we kicked you to prevent bans."
+                                    local actionDrop = Lib.Options and Lib.Options.StaffActionDropdown and Lib.Options.StaffActionDropdown.Value or "Notify"
+                                    
+                                    if actionDrop == "Kick" then
+                                        lp:Kick(kickMsg)
+                                    else
+                                        Lib:Notify(kickMsg, 8)
+                                    end
+                                    break
+                                end
+                            end
+                        end
+                    end)
+                end
+            end
+        end
+        task.wait(5)
+    end
+end)
+
+runSvc.Heartbeat:Connect(function()
+    local infToggle = Lib.Toggles and Lib.Toggles.infalljustnotammo
+    local infActive = infToggle and infToggle.Value
+    
+    if infActive and lp.Character then
+        local char = lp.Character
+        local humanoidInstance = char:FindFirstChildOfClass("Humanoid")
+        
+        for _, v in pairs(char:GetDescendants()) do
+            if v:IsA("NumberValue") or v:IsA("IntValue") then
+                local n = v.Name:lower()
+                if (n:find("stam") or n:find("energy") or n:find("power") or n:find("st")) and not n:find("ammo") and not n:find("max") then
+                    v.Value = 100
+                end
+            end
+        end
+
+        if humanoidInstance and humanoidInstance.WalkSpeed < 16 then
+            humanoidInstance.WalkSpeed = 16 
+        end
+    end
+end)
+
+local targetScraps = {}
+local lastCacheUpdate = 0
+
+local function checkGearVisibility(item)
+    local gear = item:FindFirstChild("Gear") or item:FindFirstChild("GearMain")
+    if gear and (gear:IsA("BasePart") or gear:IsA("MeshPart")) then
+        return gear.Transparency < 1
+    end
+    return false
+end
+
+local function updateScrapCache()
+    table.clear(targetScraps)
+    local misc = workspaceSvc:FindFirstChild("Misc")
+    local zones = misc and misc:FindFirstChild("Zones")
+    local looting = zones and zones:FindFirstChild("LootingItems")
+    local scrapFolder = looting and looting:FindFirstChild("Scrap")
+    
+    if scrapFolder then
+        for _, item in ipairs(scrapFolder:GetChildren()) do
+            if item.Name == "ScrapNormal" then
+                local p = item:IsA("BasePart") and item or item.PrimaryPart or item:FindFirstChildWhichIsA("BasePart")
+                if p then targetScraps[item] = p end
+            end
+        end
+    end
+end
+
+task.spawn(function()
+    while true do
+        local collectToggle = Lib.Toggles and Lib.Toggles.AutoCollectScrap
+        if collectToggle and collectToggle.Value and lp.Character and lp.Character:FindFirstChild("HumanoidRootPart") then
+            local root = lp.Character.HumanoidRootPart
+            local misc = workspaceSvc:FindFirstChild("Misc")
+            local zones = misc and misc:FindFirstChild("Zones")
+            local looting = zones and zones:FindFirstChild("LootingItems")
+            local scrapFolder = looting and looting:FindFirstChild("Scrap")
+            
+            if scrapFolder then
+                local nearestScrap = nil
+                local shortestDistance = math.huge
+                local targetPrompt = nil
+                
+                for _, item in ipairs(scrapFolder:GetChildren()) do
+                    if item.Name == "ScrapNormal" and checkGearVisibility(item) then
+                        local promptContainer = item:FindFirstChild("Prompt")
+                        local prompt = promptContainer and promptContainer:FindFirstChild("ProximityPrompt")
+                        local pPart = item:IsA("BasePart") and item or item.PrimaryPart or item:FindFirstChildWhichIsA("BasePart")
+                        
+                        if prompt and pPart then
+                            local dist = (root.Position - pPart.Position).Magnitude
+                            if dist < shortestDistance then
+                                shortestDistance = dist
+                                nearestScrap = pPart
+                                targetPrompt = prompt
+                            end
+                        end
+                    end
+                end
+                
+                if nearestScrap and targetPrompt then
+                    fireproximityprompt(targetPrompt, 1)
+                    local holdDuration = targetPrompt.HoldDuration
+                    if holdDuration and holdDuration > 0 then
+                        task.wait(holdDuration)
+                    end
+                end
+            end
+        end
+        task.wait(0.2)
+    end
+end)
+
+runSvc.RenderStepped:Connect(function()
+    local localRoot = lp.Character and lp.Character:FindFirstChild("HumanoidRootPart")
+    
+    local espToggle = Lib.Toggles and Lib.Toggles.ChainEspEnabled
+    local isEspActive = espToggle and espToggle.Value
+    local aiFolder = workspaceSvc:FindFirstChild("Misc") and workspaceSvc.Misc:FindFirstChild("AI")
+    local chainInstance = aiFolder and aiFolder:FindFirstChild("CHAIN")
+    
+    if not isEspActive or not chainInstance or not localRoot or not chainDrawings.Box then
+        if chainDrawings.Box then
+            chainDrawings.Box.Visible = false
+            chainDrawings.Tracer.Visible = false
+            chainDrawings.Text.Visible = false
+        end
+    else
+        local primaryPart = chainInstance:FindFirstChild("HumanoidRootPart") or chainInstance:FindFirstChild("Head") or chainInstance:FindFirstChildWhichIsA("BasePart")
+        if not primaryPart then
+            chainDrawings.Box.Visible = false
+            chainDrawings.Tracer.Visible = false
+            chainDrawings.Text.Visible = false
+        else
+            local pos, onScreen = camera:WorldToViewportPoint(primaryPart.Position)
+            
+            if not onScreen then
+                chainDrawings.Box.Visible = false
+                chainDrawings.Tracer.Visible = false
+                chainDrawings.Text.Visible = false
+            else
+                local cf, size = chainInstance:GetBoundingBox()
+                local boxWidth = 50
+                local boxHeight = 50
+                local minX = pos.X - 25
+                local minY = pos.Y - 25
+                
+                pcall(function()
+                    local corners = {
+                        camera:WorldToViewportPoint((cf * CFrame.new(-size.X/2, -size.Y/2, -size.Z/2)).Position),
+                        camera:WorldToViewportPoint((cf * CFrame.new(size.X/2, -size.Y/2, -size.Z/2)).Position),
+                        camera:WorldToViewportPoint((cf * CFrame.new(-size.X/2, size.Y/2, -size.Z/2)).Position),
+                        camera:WorldToViewportPoint((cf * CFrame.new(size.X/2, size.Y/2, -size.Z/2)).Position),
+                        camera:WorldToViewportPoint((cf * CFrame.new(-size.X/2, -size.Y/2, size.Z/2)).Position),
+                        camera:WorldToViewportPoint((cf * CFrame.new(size.X/2, -size.Y/2, size.Z/2)).Position),
+                        camera:WorldToViewportPoint((cf * CFrame.new(-size.X/2, size.Y/2, size.Z/2)).Position),
+                        camera:WorldToViewportPoint((cf * CFrame.new(size.X/2, size.Y/2, size.Z/2)).Position),
+                    }
+                    
+                    local cMinX, cMinY = camera.ViewportSize.X, camera.ViewportSize.Y
+                    local cMaxX, cMaxY = 0, 0
+                    
+                    for _, corner in ipairs(corners) do
+                        cMinX = math.min(cMinX, corner.X)
+                        cMinY = math.min(cMinY, corner.Y)
+                        cMaxX = math.max(cMaxX, corner.X)
+                        cMaxY = math.max(cMaxY, corner.Y)
+                    end
+                    
+                    boxWidth = math.clamp(cMaxX - cMinX, 10, camera.ViewportSize.X)
+                    boxHeight = math.clamp(cMaxY - cMinY, 10, camera.ViewportSize.Y)
+                    minX = cMinX
+                    minY = cMinY
+                end)
+                
+                local boxToggle = Lib.Toggles and Lib.Toggles.ChainBox and Lib.Toggles.ChainBox.Value
+                if boxToggle then
+                    chainDrawings.Box.Visible = true
+                    chainDrawings.Box.Size = Vector2.new(boxWidth, boxHeight)
+                    chainDrawings.Box.Position = Vector2.new(minX, minY)
+                    local boxPicker = Lib.Options and Lib.Options.ChainBoxColor
+                    if boxPicker then chainDrawings.Box.Color = boxPicker.Value end
+                else
+                    chainDrawings.Box.Visible = false
+                end
+                
+                local tracerToggle = Lib.Toggles and Lib.Toggles.ChainTracer and Lib.Toggles.ChainTracer.Value
+                if tracerToggle then
+                    chainDrawings.Tracer.Visible = true
+                    chainDrawings.Tracer.From = Vector2.new(camera.ViewportSize.X / 2, camera.ViewportSize.Y)
+                    chainDrawings.Tracer.To = Vector2.new(pos.X, minY + boxHeight)
+                    local tracerPicker = Lib.Options and Lib.Options.ChainTracerColor
+                    if tracerPicker then chainDrawings.Tracer.Color = tracerPicker.Value end
+                else
+                    chainDrawings.Tracer.Visible = false
+                end
+                
+                local nameToggle = Lib.Toggles and Lib.Toggles.ChainName and Lib.Toggles.ChainName.Value
+                local distToggle = Lib.Toggles and Lib.Toggles.ChainDistance and Lib.Toggles.ChainDistance.Value
+                local healthToggle = Lib.Toggles and Lib.Toggles.ChainHealth and Lib.Toggles.ChainHealth.Value
+                
+                if nameToggle or distToggle or healthToggle then
+                    local textParts = {}
+                    if nameToggle then table.insert(textParts, "CHAIN") end
+                    
+                    local distance = math.floor((localRoot.Position - primaryPart.Position).Magnitude)
+                    if distToggle then
+                        table.insert(textParts, "[" .. distance .. "sbu]")
+                    end
+                    if healthToggle then
+                        local anger = chainInstance:GetAttribute("EnragedMeter") or 0
+                        local reqAnger = chainInstance:GetAttribute("RequirementForAnger") or 190
+                        local choke = chainInstance:GetAttribute("ChokeMeter") or 0
+                        local deflect = chainInstance:GetAttribute("DeflectChance") or 0
+                        local isBM = chainInstance:GetAttribute("IsBM") or false
+                        table.insert(textParts, string.format("Anger: %s/%s", tostring(anger), tostring(reqAnger)))
+                        table.insert(textParts, string.format("Choke: %s | Deflect: %s%%", tostring(choke), tostring(deflect)))
+                        table.insert(textParts, string.format("IsBM: %s", tostring(isBM)))
+                    end
+                    
+                    chainDrawings.Text.Text = table.concat(textParts, "\n")
+                    chainDrawings.Text.Visible = true
+                    chainDrawings.Text.Position = Vector2.new(pos.X, minY - 45)
+                    
+                    local textPicker = Lib.Options and Lib.Options.ChainNameColor
+                    if textPicker then chainDrawings.Text.Color = textPicker.Value end
+                else
+                    chainDrawings.Text.Visible = false
+                end
+            end
+        end
+    end
+
+    local scrapEspToggle = Lib.Toggles and Lib.Toggles.ScrapEspEnabled
+    local scrapBoxToggle = Lib.Toggles and Lib.Toggles.ScrapBox and Lib.Toggles.ScrapBox.Value
+    local scrapTracerToggle = Lib.Toggles and Lib.Toggles.ScrapTracer and Lib.Toggles.ScrapTracer.Value
+    local scrapTextToggle = Lib.Toggles and Lib.Toggles.ScrapText and Lib.Toggles.ScrapText.Value
+    local isScrapActive = scrapEspToggle and scrapEspToggle.Value
+    
+    if not isScrapActive or not localRoot then
+        for item, drawings in pairs(scrapDrawings) do
+            if drawings.Box then drawings.Box.Visible = false end
+            if drawings.Tracer then drawings.Tracer.Visible = false end
+            if drawings.Text then drawings.Text.Visible = false end
+        end
+    else
+        local now = os.clock()
+        if now - lastCacheUpdate > 2 then
+            lastCacheUpdate = now
+            updateScrapCache()
+        end
+        
+        for item, drawings in pairs(scrapDrawings) do
+            if not targetScraps[item] then
+                if drawings.Box then drawings.Box:Remove() end
+                if drawings.Tracer then drawings.Tracer:Remove() end
+                if drawings.Text then drawings.Text:Remove() end
+                scrapDrawings[item] = nil
+            end
+        end
+        
+        for item, part in pairs(targetScraps) do
+            local drawings = scrapDrawings[item]
+            if not drawings then
+                drawings = {
+                    Box = Drawing.new("Square"),
+                    Tracer = Drawing.new("Line"),
+                    Text = Drawing.new("Text")
+                }
+                drawings.Box.Filled = false
+                drawings.Box.Thickness = 1
+                drawings.Tracer.Thickness = 1
+                drawings.Text.Size = 13
+                drawings.Text.Center = true
+                drawings.Text.Outline = true
+                scrapDrawings[item] = drawings
+            end
+            
+            local isVisible = checkGearVisibility(item)
+            local pos, onScreen = camera:WorldToViewportPoint(part.Position)
+            
+            if onScreen and isVisible then
+                local distance = math.floor((localRoot.Position - part.Position).Magnitude)
+                
+                if scrapBoxToggle then
+                    drawings.Box.Visible = true
+                    drawings.Box.Size = Vector2.new(20, 20)
+                    drawings.Box.Position = Vector2.new(pos.X - 10, pos.Y - 10)
+                    local boxPicker = Lib.Options and Lib.Options.ScrapBoxColor
+                    if boxPicker then drawings.Box.Color = boxPicker.Value end
+                else
+                    drawings.Box.Visible = false
+                end
+                
+                if scrapTracerToggle then
+                    drawings.Tracer.Visible = true
+                    drawings.Tracer.From = Vector2.new(camera.ViewportSize.X / 2, camera.ViewportSize.Y)
+                    drawings.Tracer.To = Vector2.new(pos.X, pos.Y + 10)
+                    local tracerPicker = Lib.Options and Lib.Options.ScrapTracerColor
+                    if tracerPicker then drawings.Tracer.Color = tracerPicker.Value end
+                else
+                    drawings.Tracer.Visible = false
+                end
+                
+                if scrapTextToggle then
+                    drawings.Text.Visible = true
+                    drawings.Text.Text = string.format("Scrap [%dsbu]", distance)
+                    drawings.Text.Position = Vector2.new(pos.X, pos.Y - 25)
+                    local textPicker = Lib.Options and Lib.Options.ScrapTextColor
+                    if textPicker then drawings.Text.Color = textPicker.Value end
+                else
+                    drawings.Text.Visible = false
+                end
+            else
+                drawings.Box.Visible = false
+                drawings.Tracer.Visible = false
+                drawings.Text.Visible = false
+            end
+        end
+    end
+
+    local playerEspToggle = Lib.Toggles and Lib.Toggles.PlayerEspEnabled
+    local pBoxToggle = Lib.Toggles and Lib.Toggles.PlayerBox and Lib.Toggles.PlayerBox.Value
+    local pTracerToggle = Lib.Toggles and Lib.Toggles.PlayerTracer and Lib.Toggles.PlayerTracer.Value
+    local pTextToggle = Lib.Toggles and Lib.Toggles.PlayerName and Lib.Toggles.PlayerName.Value
+    local isPlayerActive = playerEspToggle and playerEspToggle.Value
+
+    if not isPlayerActive or not localRoot then
+        for ply, drawings in pairs(playerDrawings) do
+            if drawings.Box then drawings.Box.Visible = false end
+            if drawings.Tracer then drawings.Tracer.Visible = false end
+            if drawings.Text then drawings.Text.Visible = false end
+        end
+    else
+        for ply, drawings in pairs(playerDrawings) do
+            if not pls:FindFirstChild(ply.Name) then
+                if drawings.Box then drawings.Box:Remove() end
+                if drawings.Tracer then drawings.Tracer:Remove() end
+                if drawings.Text then drawings.Text:Remove() end
+                playerDrawings[ply] = nil
+            end
+        end
+
+        for _, p in ipairs(pls:GetPlayers()) do
+            if p ~= lp and p.Character then
+                local pRoot = p.Character:FindFirstChild("HumanoidRootPart")
+                if pRoot then
+                    local drawings = playerDrawings[p]
+                    if not drawings then
+                        drawings = {
+                            Box = Drawing.new("Square"),
+                            Tracer = Drawing.new("Line"),
+                            Text = Drawing.new("Text")
+                        }
+                        drawings.Box.Filled = false
+                        drawings.Box.Thickness = 1.5
+                        drawings.Tracer.Thickness = 1.5
+                        drawings.Text.Size = 14
+                        drawings.Text.Center = true
+                        drawings.Text.Outline = true
+                        playerDrawings[p] = drawings
+                    end
+
+                    local pos, onScreen = camera:WorldToViewportPoint(pRoot.Position)
+                    if onScreen then
+                        local distance = math.floor((localRoot.Position - pRoot.Position).Magnitude)
+                        
+                        local pcf, psize = p.Character:GetBoundingBox()
+                        local boxWidth = 30
+                        local boxHeight = 50
+                        local minX = pos.X - 15
+                        local minY = pos.Y - 25
+                        
+                        pcall(function()
+                            local corners = {
+                                camera:WorldToViewportPoint((pcf * CFrame.new(-psize.X/2, -psize.Y/2, -psize.Z/2)).Position),
+                                camera:WorldToViewportPoint((pcf * CFrame.new(psize.X/2, -psize.Y/2, -psize.Z/2)).Position),
+                                camera:WorldToViewportPoint((pcf * CFrame.new(-psize.X/2, psize.Y/2, -psize.Z/2)).Position),
+                                camera:WorldToViewportPoint((pcf * CFrame.new(psize.X/2, psize.Y/2, -psize.Z/2)).Position),
+                            }
+                            local cMinX, cMinY = camera.ViewportSize.X, camera.ViewportSize.Y
+                            local cMaxX, cMaxY = 0, 0
+                            for _, corner in ipairs(corners) do
+                                cMinX = math.min(cMinX, corner.X)
+                                cMinY = math.min(cMinY, corner.Y)
+                                cMaxX = math.max(cMaxX, corner.X)
+                                cMaxY = math.max(cMaxY, corner.Y)
+                            end
+                            boxWidth = math.clamp(cMaxX - cMinX, 10, camera.ViewportSize.X)
+                            boxHeight = math.clamp(cMaxY - cMinY, 10, camera.ViewportSize.Y)
+                            minX = cMinX
+                            minY = cMinY
+                        end)
+
+                        if pBoxToggle then
+                            drawings.Box.Visible = true
+                            drawings.Box.Size = Vector2.new(boxWidth, boxHeight)
+                            drawings.Box.Position = Vector2.new(minX, minY)
+                            local cPicker = Lib.Options and Lib.Options.PlayerBoxColor
+                            if cPicker then drawings.Box.Color = cPicker.Value end
+                        else
+                            drawings.Box.Visible = false
+                        end
+
+                        if pTracerToggle then
+                            drawings.Tracer.Visible = true
+                            drawings.Tracer.From = Vector2.new(camera.ViewportSize.X / 2, camera.ViewportSize.Y)
+                            drawings.Tracer.To = Vector2.new(pos.X, minY + boxHeight)
+                            local cPicker = Lib.Options and Lib.Options.PlayerTracerColor
+                            if cPicker then drawings.Tracer.Color = cPicker.Value end
+                        else
+                            drawings.Tracer.Visible = false
+                        end
+
+                        if pTextToggle then
+                            drawings.Text.Visible = true
+                            drawings.Text.Text = string.format("%s\n[%dsbu]", p.Name, distance)
+                            drawings.Text.Position = Vector2.new(pos.X, minY - 35)
+                            local cPicker = Lib.Options and Lib.Options.PlayerNameColor
+                            if cPicker then drawings.Text.Color = cPicker.Value end
+                        else
+                            drawings.Text.Visible = false
+                        end
+                    else
+                        drawings.Box.Visible = false
+                        drawings.Tracer.Visible = false
+                        drawings.Text.Visible = false
+                    end
+                end
+            end
+        end
+    end
+end)
